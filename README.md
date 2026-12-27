@@ -12,83 +12,6 @@ Two pipelines sharing one collection/storage/dashboard framework:
    banknote security-feature analysis — see the **CNN accuracy caveat** below before trusting
    any of its output.
 
-## Architecture diagram
-
-```mermaid
-flowchart TD
-
-subgraph group_collection["Collection"]
-  node_one_shot_pipeline_runner["One-shot pipeline runner<br/>[main.py]"]
-  node_source_collectors["Source collectors<br/>[ca_specific.py]"]
-  node_celery_scheduler["Celery scheduler<br/>[celery_app.py]"]
-end
-
-subgraph group_processing["Processing"]
-  node_ioc_extractor["IOC extractor<br/>[ioc_extractor.py]"]
-  node_actor_clusterer["Actor clusterer<br/>[clusterer.py]"]
-  node_counterfeit_analyzer["Counterfeit analyzer"]
-  node_banknote_cnn["Banknote CNN<br/>[banknote_cnn.py]"]
-end
-
-subgraph group_enrichment_and_sharing["Enrichment and Sharing"]
-  node_enrichment_service["Enrichment service<br/>[enrichment.py]"]
-  node_misp_client["MISP client<br/>[misp_client.py]"]
-end
-
-subgraph group_storage["Storage"]
-  node_postgres_models[("Postgres models<br/>[models.py]")]
-end
-
-subgraph group_dashboard["Dashboard"]
-  node_streamlit_dashboard["Streamlit dashboard<br/>[app.py]"]
-end
-
-node_analyst(("Analyst"))
-node_misp{{"MISP"}}
-
-node_one_shot_pipeline_runner -->|"collect sources"| node_source_collectors
-node_one_shot_pipeline_runner -->|"extract IOCs"| node_ioc_extractor
-node_one_shot_pipeline_runner -->|"save IOCs"| node_postgres_models
-node_celery_scheduler -->|"collect sources"| node_source_collectors
-node_celery_scheduler -->|"extract IOCs"| node_ioc_extractor
-node_celery_scheduler -->|"save IOCs"| node_postgres_models
-node_postgres_models -.->|"cluster actors"| node_actor_clusterer
-node_actor_clusterer -.->|"enrich profiles"| node_enrichment_service
-node_enrichment_service -.->|"push to MISP"| node_misp_client
-node_misp_client -->|"submit events"| node_misp
-node_streamlit_dashboard -->|"load model"| node_banknote_cnn
-node_streamlit_dashboard -->|"analyze banknotes"| node_counterfeit_analyzer
-node_streamlit_dashboard -->|"load profiles"| node_postgres_models
-node_analyst -->|"view dashboard"| node_streamlit_dashboard
-
-click node_one_shot_pipeline_runner "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/main.py"
-click node_source_collectors "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/collectors/ca_specific.py"
-click node_celery_scheduler "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/tasks/celery_app.py"
-click node_ioc_extractor "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/ioc_extractor.py"
-click node_actor_clusterer "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/clusterer.py"
-click node_counterfeit_analyzer "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/counterfeit_analyzer.py"
-click node_banknote_cnn "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/banknote_cnn.py"
-click node_enrichment_service "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/integrations/enrichment.py"
-click node_misp_client "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/integrations/misp_client.py"
-click node_postgres_models "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/storage/models.py"
-click node_streamlit_dashboard "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/dashboard/app.py"
-
-classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
-classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
-classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
-classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
-classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
-classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
-classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
-class node_one_shot_pipeline_runner,node_source_collectors,node_celery_scheduler toneBlue
-class node_ioc_extractor,node_actor_clusterer,node_counterfeit_analyzer,node_banknote_cnn toneAmber
-class node_enrichment_service,node_misp_client toneMint
-class node_postgres_models toneRose
-class node_streamlit_dashboard,node_analyst,node_misp toneIndigo
-```
-
-Drawn from the code by [GitDiagram](https://gitdiagram.com/aaravhmodi/aarav-canada-eye), where you can explore it.
-
 ## Prerequisites
 
 - Python 3.11+
@@ -192,6 +115,82 @@ streamlit run dashboard/app.py
 ```
 
 ---
+
+<!-- architecture-diagram -->
+#### Architecture diagram
+
+```mermaid
+flowchart TD
+
+subgraph group_collection["Collection"]
+  node_one_shot_pipeline_runner["One-shot pipeline runner<br/>[main.py]"]
+  node_source_collectors["Source collectors<br/>[ca_specific.py]"]
+  node_celery_scheduler["Celery scheduler<br/>[celery_app.py]"]
+end
+
+subgraph group_processing["Processing"]
+  node_ioc_extractor["IOC extractor<br/>[ioc_extractor.py]"]
+  node_actor_clusterer["Actor clusterer<br/>[clusterer.py]"]
+  node_counterfeit_analyzer["Counterfeit analyzer"]
+  node_banknote_cnn["Banknote CNN<br/>[banknote_cnn.py]"]
+end
+
+subgraph group_enrichment_and_sharing["Enrichment and Sharing"]
+  node_enrichment_service["Enrichment service<br/>[enrichment.py]"]
+  node_misp_client["MISP client<br/>[misp_client.py]"]
+end
+
+subgraph group_storage["Storage"]
+  node_postgres_models[("Postgres models<br/>[models.py]")]
+end
+
+subgraph group_dashboard["Dashboard"]
+  node_streamlit_dashboard["Streamlit dashboard<br/>[app.py]"]
+end
+
+node_analyst(("Analyst"))
+node_misp{{"MISP"}}
+
+node_one_shot_pipeline_runner -->|"collect sources"| node_source_collectors
+node_one_shot_pipeline_runner -->|"extract IOCs"| node_ioc_extractor
+node_one_shot_pipeline_runner -->|"save IOCs"| node_postgres_models
+node_celery_scheduler -->|"collect sources"| node_source_collectors
+node_celery_scheduler -->|"extract IOCs"| node_ioc_extractor
+node_celery_scheduler -->|"save IOCs"| node_postgres_models
+node_postgres_models -.->|"cluster actors"| node_actor_clusterer
+node_actor_clusterer -.->|"enrich profiles"| node_enrichment_service
+node_enrichment_service -.->|"push to MISP"| node_misp_client
+node_misp_client -->|"submit events"| node_misp
+node_streamlit_dashboard -->|"load model"| node_banknote_cnn
+node_streamlit_dashboard -->|"analyze banknotes"| node_counterfeit_analyzer
+node_streamlit_dashboard -->|"load profiles"| node_postgres_models
+node_analyst -->|"view dashboard"| node_streamlit_dashboard
+
+click node_one_shot_pipeline_runner "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/main.py"
+click node_source_collectors "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/collectors/ca_specific.py"
+click node_celery_scheduler "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/tasks/celery_app.py"
+click node_ioc_extractor "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/ioc_extractor.py"
+click node_actor_clusterer "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/clusterer.py"
+click node_counterfeit_analyzer "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/counterfeit_analyzer.py"
+click node_banknote_cnn "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/processing/banknote_cnn.py"
+click node_enrichment_service "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/integrations/enrichment.py"
+click node_misp_client "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/integrations/misp_client.py"
+click node_postgres_models "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/storage/models.py"
+click node_streamlit_dashboard "https://github.com/aaravhmodi/aarav-canada-eye/blob/main/dashboard/app.py"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_one_shot_pipeline_runner,node_source_collectors,node_celery_scheduler toneBlue
+class node_ioc_extractor,node_actor_clusterer,node_counterfeit_analyzer,node_banknote_cnn toneAmber
+class node_enrichment_service,node_misp_client toneMint
+class node_postgres_models toneRose
+class node_streamlit_dashboard,node_analyst,node_misp toneIndigo
+```
 
 ## MISP setup (local Docker instance)
 
