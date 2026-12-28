@@ -12,10 +12,12 @@ release that police take down leaves this page at the next refresh.
 """
 import html
 import json
+import os
 import re
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -24,7 +26,11 @@ from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import scam
+
 PORT = 8094
+# Names this page may be opened by. Stops another website from driving the buttons.
+HOSTS = set(os.environ.get("ALLOWED_HOSTS", "localhost:8094,127.0.0.1:8094").split(","))
 REFRESH_SECONDS = 30 * 60
 AGENT = "Mozilla/5.0 (compatible; threat-brief/1.0)"
 
@@ -190,9 +196,11 @@ def watch_brands():
         for brand in BRANDS:
             try:
                 STATE["lookalikes"][brand] = lookalikes(brand, dnstwist_scan)
+                scam.add(brand, STATE["lookalikes"][brand])
                 print(f"{brand}: {len(STATE['lookalikes'][brand])} lookalikes", flush=True)
             except Exception as error:
                 print(f"{brand}: {error}", flush=True)
+        scam.enrich()
         time.sleep(24 * 60 * 60)
 
 
@@ -314,6 +322,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health":
             body, kind = json.dumps({"ok": True}).encode(), "application/json"
         elif self.path == "/":
+            style = re.search(r"<style>.*</style>", (Path(__file__).parent / "template.html").read_text(encoding="utf-8"), re.S)[0]
+            body, kind = scam.page(style).encode(), "text/html; charset=utf-8"
+        elif self.path == "/brief":
             body, kind = page(STATE).encode(), "text/html; charset=utf-8"
         else:
             self.send_error(404)
@@ -321,10 +332,24 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
+        self.send_header("Referrer-Policy", "same-origin")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_POST(self):
+        host = self.headers.get("Host", "")
+        if self.path != "/decide" or host not in HOSTS or self.headers.get("Origin") != f"http://{host}":
+            self.send_error(403)
+            return
+        length = min(int(self.headers.get("Content-Length") or 0), 2000)
+        form = dict(urllib.parse.parse_qsl(self.rfile.read(length).decode("utf-8", "replace")))
+        if not scam.decide(form.get("domain", ""), form.get("verdict", "")):
+            self.send_error(400)
+            return
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.end_headers()
 
     def log_message(self, *args):
         pass
@@ -344,6 +369,7 @@ if __name__ == "__main__":
               "counterfeit years:", len(money.get("totals", [])), "provinces:", len(money.get("provinces", [])),
               "problems:", STATE["problems"])
     else:
+        scam.load()
         threading.Thread(target=keep_fresh, daemon=True).start()
         threading.Thread(target=watch_brands, daemon=True).start()
         ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

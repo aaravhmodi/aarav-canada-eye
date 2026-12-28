@@ -5,5 +5,10 @@ services:
     restart: unless-stopped
     read_only: true
     mem_limit: 256m
+    user: "1000:1000"
+    environment:
+      ALLOWED_HOSTS: "100.76.57.23:8094,aaravdagoat:8094"
+    volumes:
+      - ./data:/app/data
     ports:
       - "100.76.57.23:8094:8094"
