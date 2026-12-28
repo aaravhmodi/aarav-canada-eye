@@ -17,6 +17,7 @@
   li { border-bottom: 1px solid #1f1f23; padding: 0.7rem 0; }
   li p { margin: 0; color: #a1a1aa; font-size: 0.9rem; }
   small, .note, .empty { display: block; color: #71717a; font-size: 0.8rem; }
+  summary { cursor: pointer; padding: 0.6rem 0; }
   em { margin-right: 0.5rem; color: #fbbf24; font-style: normal; }
   table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.9rem; }
   th, td { border-bottom: 1px solid #1f1f23; padding: 0.4rem 0; text-align: right; }
@@ -30,7 +31,7 @@
   <small>Updated {{UPDATED}}. {{PROBLEMS}}</small>
   <nav>
     <a href="#alerts">patch now</a><a href="#exploited">being exploited</a><a href="#news">security news</a>
-    <a href="#police">police</a><a href="#money">counterfeit money</a>
+    <a href="#lookalikes">lookalike sites</a><a href="#police">police</a><a href="#money">counterfeit money</a><a href="#tools">tools</a>
   </nav>
 
   <h2 id="alerts">Canadian Cyber Centre alerts</h2>
@@ -43,6 +44,11 @@
   <h2 id="news">Security news</h2>
   <span class="note">Last two weeks, stories that mention Canada first.</span>
   {{NEWS}}
+
+  <h2 id="lookalikes">Lookalike web addresses</h2>
+  <span class="note">Registered addresses that resemble Canadian brands, checked daily. A resemblance is not proof of a scam.
+  Do not visit them.</span>
+  {{LOOKALIKES}}
 
   <h2 id="police">From police</h2>
   <span class="note">Releases as police published them. A person named in an appeal or a charge has not been found guilty.
@@ -57,6 +63,20 @@
   <h2 id="money">Counterfeit money</h2>
   <span class="note">Bank notes passed into circulation and seized.</span>
   {{MONEY}}
+
+  <h2 id="tools">Tools</h2>
+  <span class="note">Maintained open-source tools for defence, picked from <a href="https://osintframework.com/" target="_blank" rel="noopener noreferrer">OSINT Framework</a> and the wider community.</span>
+  <ul>
+    <li><a href="https://github.com/elceef/dnstwist" target="_blank" rel="noopener noreferrer">dnstwist</a><p>finds lookalike domains; powers the list above</p></li>
+    <li><a href="https://github.com/jreisinger/checkip" target="_blank" rel="noopener noreferrer">checkip</a><p>security information about an IP address</p></li>
+    <li><a href="https://github.com/decalage2/oletools" target="_blank" rel="noopener noreferrer">oletools</a><p>inspects suspicious Office documents</p></li>
+    <li><a href="https://github.com/thp/urlwatch" target="_blank" rel="noopener noreferrer">urlwatch</a><p>alerts you when a web page changes</p></li>
+    <li><a href="https://github.com/VirusTotal/yara" target="_blank" rel="noopener noreferrer">YARA</a><p>rules that recognise malware files</p></li>
+    <li><a href="https://github.com/SigmaHQ/sigma" target="_blank" rel="noopener noreferrer">Sigma</a><p>detection rules for security logs</p></li>
+    <li><a href="https://github.com/NationalSecurityAgency/ghidra" target="_blank" rel="noopener noreferrer">Ghidra</a><p>takes apart unknown programs</p></li>
+    <li><a href="https://github.com/OpenCTI-Platform/opencti" target="_blank" rel="noopener noreferrer">OpenCTI</a><p>organises threat intelligence; needs a bigger server</p></li>
+    <li><a href="https://github.com/MISP/MISP" target="_blank" rel="noopener noreferrer">MISP</a><p>shares indicators between teams; needs a bigger server</p></li>
+  </ul>
 </main>
 </body>
 </html>

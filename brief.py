@@ -1,6 +1,7 @@
 """
 Canada threat brief: what to patch, what is being exploited, what police have published
-and how counterfeit currency is trending. Standard library only.
+lookalike web addresses of Canadian brands and how counterfeit currency is trending.
+Standard library, plus dnstwist for the lookalike check.
 
     python brief.py            serve on :8094, refreshing every 30 minutes
     python brief.py --check    fetch every source once and print what came back
@@ -41,6 +42,9 @@ POLICE = {
 }
 RCMP = ("https://rcmp.ca/en/forensic-science-and-identification-services/"
         "national-forensic-laboratory-services/statistics-pertaining-counterfeit-canadian-currency")
+
+# Longer names only: short ones such as td.com match thousands of unrelated addresses.
+BRANDS = ["interac.ca", "scotiabank.com", "desjardins.com", "rogers.com", "canadapost-postescanada.ca"]
 
 CANADA = re.compile(
     r"\b(canada|canadian|ontario|quebec|alberta|british columbia|manitoba|saskatchewan|nova scotia|"
@@ -160,9 +164,41 @@ def counterfeit(raw):
             "provinces": sorted(provinces, key=lambda p: -p[1])[:8], "year": year}
 
 
+def lookalikes(brand, scan):
+    """Registered addresses that resemble a brand's. Ones on the brand's own name servers
+    are left out, since the brand most likely registered those itself."""
+    found = scan(brand)
+    own = set()
+    for row in found:
+        if row.get("fuzzer") == "*original":
+            own = set(row.get("dns_ns", []))
+    out = []
+    for row in found:
+        if row.get("fuzzer") != "*original" and not own & set(row.get("dns_ns", [])):
+            out.append({"domain": row["domain"], "kind": row["fuzzer"],
+                        "mail": any(mx and not mx.startswith("!") for mx in row.get("dns_mx", []))})
+    return sorted(out, key=lambda r: (not r["mail"], r["domain"]))
+
+
+def dnstwist_scan(brand):
+    import dnstwist  # only the running service needs it
+    return dnstwist.run(domain=brand, registered=True, format="null", threads=8)
+
+
+def watch_brands():
+    while True:
+        for brand in BRANDS:
+            try:
+                STATE["lookalikes"][brand] = lookalikes(brand, dnstwist_scan)
+                print(f"{brand}: {len(STATE['lookalikes'][brand])} lookalikes", flush=True)
+            except Exception as error:
+                print(f"{brand}: {error}", flush=True)
+        time.sleep(24 * 60 * 60)
+
+
 # ── collecting ───────────────────────────────────────────────────────────────
 
-STATE = {"updated": None, "alerts": [], "exploited": [], "news": [], "police": [], "money": None, "problems": []}
+STATE = {"updated": None, "alerts": [], "exploited": [], "news": [], "police": [], "money": None, "problems": [], "lookalikes": {}}
 
 
 def refresh():
@@ -244,6 +280,19 @@ def money_tables(money):
             f'<p class="empty">Source: <a href="{e(RCMP)}" target="_blank" rel="noopener noreferrer">RCMP</a></p>')
 
 
+def lookalike_rows(found):
+    if not found:
+        return '<p class="empty">The first check is still running. It takes several minutes.</p>'
+    out = []
+    # Copy first: the scanning thread adds brands while pages are being served.
+    for brand, items in list(found.items()):
+        # Deliberately not links: some of these may be malicious.
+        shown = "".join(f'<li>{e(r["domain"])}<small>{"<em>can receive email</em>" if r["mail"] else ""}{e(r["kind"])}</small></li>'
+                        for r in items[:15])
+        out.append(f"<details><summary>{e(brand)}: {len(items)} registered lookalikes</summary><ul>{shown}</ul></details>")
+    return "".join(out)
+
+
 def page(state):
     template = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
     updated = state["updated"].strftime("%Y-%m-%d %H:%M UTC") if state["updated"] else "collecting, refresh in a minute"
@@ -254,6 +303,7 @@ def page(state):
         "NEWS": rows(state["news"], ("canada", "Canada")),
         "POLICE": rows(state["police"], ("appeal", "appeal")),
         "MONEY": money_tables(state["money"]),
+        "LOOKALIKES": lookalike_rows(state["lookalikes"]),
     }
     # One pass, so text from a feed that looks like a placeholder is never expanded.
     return re.sub(r"\{\{([A-Z]+)\}\}", lambda match: values[match[1]], template)
@@ -295,4 +345,5 @@ if __name__ == "__main__":
               "problems:", STATE["problems"])
     else:
         threading.Thread(target=keep_fresh, daemon=True).start()
+        threading.Thread(target=watch_brands, daemon=True).start()
         ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

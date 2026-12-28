@@ -6,6 +6,7 @@ One page, refreshed every 30 minutes:
 - **Vulnerabilities being exploited**, from CISA's list, last 30 days
 - **Security news**, stories that mention Canada first
 - **Police releases** from Vancouver and Calgary, appeals first
+- **Lookalike web addresses** of Canadian brands, found daily with dnstwist
 - **Counterfeit currency** figures published by the RCMP
 
 It republishes what those sources say, with a link to each. It does not search for, match
@@ -20,4 +21,5 @@ python -m unittest         # tests
 docker compose up -d --build
 ```
 
-Python 3.12, standard library only. No keys, no database.
+Python 3.12. The lookalike check needs `dnstwist` and `dnspython`, which the container installs.
+No keys, no database.

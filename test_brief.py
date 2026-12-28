@@ -30,6 +30,14 @@ class BriefTest(unittest.TestCase):
         self.assertEqual(money["totals"], [(2025, 42204, 154622)])
         self.assertEqual(money["provinces"], [("Alberta", 3, 4)])
 
+    def test_lookalikes_skip_the_brands_own(self):
+        found = [{"fuzzer": "*original", "domain": "a.ca", "dns_ns": ["ns.a"]},
+                 {"fuzzer": "omission", "domain": "owned.ca", "dns_ns": ["ns.a"]},
+                 {"fuzzer": "homoglyph", "domain": "plain.ca", "dns_ns": ["ns.x"]},
+                 {"fuzzer": "addition", "domain": "mail.ca", "dns_ns": ["ns.y"], "dns_mx": ["mx.mail.ca"]}]
+        out = brief.lookalikes("a.ca", lambda brand: found)
+        self.assertEqual([(r["domain"], r["mail"]) for r in out], [("mail.ca", True), ("plain.ca", False)])
+
     def test_page_escapes_feed_text(self):
         state = dict(brief.STATE, news=[{"title": "<script>{{MONEY}}</script>", "url": "https://e.org/\"x",
                                          "date": None, "source": "s", "canada": True}])
