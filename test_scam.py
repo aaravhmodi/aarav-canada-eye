@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
+import newdomains
 import scam
 
 
@@ -31,6 +32,12 @@ class ScamTest(unittest.TestCase):
         self.assertEqual(scam.DOMAINS[row["domain"]]["verdict"], "suspicious")
         self.assertNotIn('<b>"x', scam.page(""))
         self.assertFalse(scam.decide("unknown.ca", "reported"))
+
+    def test_brand_names_in_new_registrations(self):
+        lines = ["# comment", "interac-refund.top", "interactive-media.com", "rbc-secure.com", "rbclub.com",
+                 "nova-scotia-online.ca", "scotiabank.com", "mycanadapost.help"]
+        self.assertEqual([d for _, d in newdomains.matches(lines)],
+                         ["interac-refund.top", "rbc-secure.com", "mycanadapost.help"])
 
     def test_unsure_is_not_down(self):
         self.assertFalse(scam.is_down(None, None))

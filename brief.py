@@ -26,6 +26,7 @@ from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import newdomains
 import scam
 
 PORT = 8094
@@ -193,6 +194,13 @@ def dnstwist_scan(brand):
 
 def watch_brands():
     while True:
+        try:
+            found = newdomains.scan()
+            scam.add_new(found)
+            scam.enrich()
+            print(f"new registrations: {len(found)} matches", flush=True)
+        except Exception as error:
+            print(f"new registrations: {error}", flush=True)
         for brand in BRANDS:
             try:
                 STATE["lookalikes"][brand] = lookalikes(brand, dnstwist_scan)
