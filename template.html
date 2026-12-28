@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada threat brief</title>
+<style>
+  body { margin: 0; background: #0b0b0c; color: #d4d4d8; font: 16px/1.6 Inter, system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  h1 { margin: 0; color: #fff; font-size: 2rem; font-weight: 500; }
+  h2 { margin: 3rem 0 0.25rem; color: #fff; font-size: 1.25rem; font-weight: 500; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 1.25rem; }
+  a { color: #f4f4f5; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  nav a { color: #a1a1aa; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-bottom: 1px solid #1f1f23; padding: 0.7rem 0; }
+  li p { margin: 0; color: #a1a1aa; font-size: 0.9rem; }
+  small, .note, .empty { display: block; color: #71717a; font-size: 0.8rem; }
+  em { margin-right: 0.5rem; color: #fbbf24; font-style: normal; }
+  table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #1f1f23; padding: 0.4rem 0; text-align: right; }
+  th { color: #71717a; font-weight: 400; }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Canada threat brief</h1>
+  <small>Updated {{UPDATED}}. {{PROBLEMS}}</small>
+  <nav>
+    <a href="#alerts">patch now</a><a href="#exploited">being exploited</a><a href="#news">security news</a>
+    <a href="#police">police</a><a href="#money">counterfeit money</a>
+  </nav>
+
+  <h2 id="alerts">Canadian Cyber Centre alerts</h2>
+  {{ALERTS}}
+
+  <h2 id="exploited">Being exploited right now</h2>
+  <span class="note">Added to the US known-exploited list in the last 30 days.</span>
+  {{EXPLOITED}}
+
+  <h2 id="news">Security news</h2>
+  <span class="note">Last two weeks, stories that mention Canada first.</span>
+  {{NEWS}}
+
+  <h2 id="police">From police</h2>
+  <span class="note">Releases as police published them. A person named in an appeal or a charge has not been found guilty.
+  If you know something, contact that police service or Crime Stoppers. Do not approach anyone.</span>
+  {{POLICE}}
+  <nav>
+    <a href="https://www.boloprogram.org/" target="_blank" rel="noopener noreferrer">Canada's most wanted (BOLO)</a>
+    <a href="https://www.canadiancrimestoppers.org/" target="_blank" rel="noopener noreferrer">Crime Stoppers</a>
+    <a href="https://antifraudcentre-centreantifraude.ca/" target="_blank" rel="noopener noreferrer">report a scam</a>
+  </nav>
+
+  <h2 id="money">Counterfeit money</h2>
+  <span class="note">Bank notes passed into circulation and seized.</span>
+  {{MONEY}}
+</main>
+</body>
+</html>

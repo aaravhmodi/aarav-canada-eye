@@ -1,2 +1,0 @@
-transparent_window
-metallic_portrait
