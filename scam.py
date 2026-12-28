@@ -21,7 +21,9 @@ DATA = Path(os.environ.get("DATA_DIR", Path(__file__).parent / "data")) / "domai
 BOOTSTRAP = "https://data.iana.org/rdap/dns.json"
 AGENT = "Mozilla/5.0 (compatible; threat-brief/1.0)"
 RISKY_TLDS = {"bond", "help", "win", "cfd", "xin", "top", "sbs", "icu"}
-BRAND_MAIL = {"interac.ca": "phishing@interac.ca", "scotiabank.com": "phishing@scotiabank.com"}
+BRAND_MAIL = {"interac.ca": "phishing@interac.ca", "scotiabank.com": "phishing@scotiabank.com",
+              "rbc.com": "phishing@rbc.com", "td.com": "phishing@td.com", "bmo.com": "phishing@bmo.com",
+              "cibc.com": "fraud@cibc.com"}
 VERDICTS = {"suspicious", "ignored", "reported", "new"}
 
 LOCK = threading.Lock()
@@ -115,7 +117,7 @@ def score(item, now=None):
     elif kind == "tld-swap":
         reasons.append((15, "same name, different ending"))
     elif kind == "dictionary":
-        reasons.append((20, "brand plus another word"))
+        reasons.append((20, "brand name with other words"))
     else:
         reasons.append((20, "one typo away from the real name"))
     registered = item.get("registered")
@@ -143,6 +145,15 @@ def add(brand, found):
             item = DOMAINS.setdefault(row["domain"], {"domain": row["domain"], "brand": brand,
                                                       "found": today(), "verdict": "new"})
             item.update(kind=row["kind"], mail=row["mail"])
+        save()
+
+
+def add_new(found):
+    """Newly registered names that use a brand. Never overwrites what a lookalike scan learned."""
+    with LOCK:
+        for brand, domain in found:
+            DOMAINS.setdefault(domain, {"domain": domain, "brand": brand, "found": today(), "verdict": "new",
+                                        "kind": "dictionary", "mail": None})
         save()
 
 
@@ -204,7 +215,7 @@ def report_text(item):
             f"Resembles: {item['brand']}\n"
             f"Registered: {item.get('registered') or 'unknown'}\n"
             f"Registrar: {item.get('registrar') or 'unknown'}\n"
-            f"Can receive email: {'yes' if item.get('mail') else 'no'}\n"
+            f"Can receive email: {dict([(True, 'yes'), (False, 'no')]).get(item.get('mail'), 'not checked')}\n"
             f"First seen by me: {item['found']}\n\n"
             "What I observed: [describe the message, page or screenshot that makes this abusive]\n")
 

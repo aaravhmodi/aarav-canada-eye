@@ -14,7 +14,8 @@ or profile people, and it keeps police releases in memory only.
 
 ## Lookalike watch
 
-The front page. Each lookalike address is scored from public records (how close the name is,
+The front page. Names come from dnstwist and from a daily list of newly registered domains
+([hagezi/nrd](https://github.com/hagezi/nrd)). Each lookalike address is scored from public records (how close the name is,
 registration date, email, ending). You mark it suspicious or not, get a filled-in report and
 the registrar's abuse address, and send it yourself. Reported addresses are rechecked daily.
 
