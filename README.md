@@ -12,6 +12,14 @@ One page, refreshed every 30 minutes:
 It republishes what those sources say, with a link to each. It does not search for, match
 or profile people, and it keeps police releases in memory only.
 
+## Lookalike watch
+
+The front page. Each lookalike address is scored from public records (how close the name is,
+registration date, email, ending). You mark it suspicious or not, get a filled-in report and
+the registrar's abuse address, and send it yourself. Reported addresses are rechecked daily.
+
+It never visits a suspect site and never sends a report on its own. A score is not a verdict.
+
 ## Run
 
 ```sh
